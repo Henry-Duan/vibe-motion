@@ -6,3 +6,25 @@ __pycache__/
 dist/
 *.mp4
 *.tmp.npz
+
+# Local credentials and workstation settings
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+.ssh/
+.idea/
+.vscode/
+*.log
+
+# Reference footage and raw captures
+raw/
+*.mov
+*.mkv
+*.webm
+*.avi
+*.m4v

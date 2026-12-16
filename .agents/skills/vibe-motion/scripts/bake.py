@@ -20,7 +20,7 @@ def main():
         "--out", type=Path, help="new directory (default: unique run under build/vibe-motion)"
     )
     parser.add_argument("--data-only", action="store_true", help="fit and validate without video encoding")
-    parser.add_argument("--style", choices=("supermimic", "lab"), default="supermimic")
+    parser.add_argument("--style", choices=("light", "lab"), default="light")
     parser.add_argument("--verbose", action="store_true", help="show solver residuals")
     args = parser.parse_args()
     if not __debug__:

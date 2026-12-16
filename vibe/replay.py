@@ -21,12 +21,11 @@ from .rig import BASE, FPS, JOINT, scene_kind
 from .scene import Camera, footprint, pose, scene
 
 CLIPS = ("sidestep", "basketball", "box_lift")
-STYLES = {"supermimic": (960, 540), "lab": (1920, 2160)}
+STYLES = {"light": (960, 540), "lab": (1920, 2160)}
 FFMPEG = ["ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error", "-y"]
 
 
 def caption(image, name, k):
-    # Match the original single-trajectory renderer's label size and padding.
     img = Image.fromarray(image)
     draw = ImageDraw.Draw(img)
     font = ImageFont.load_default(size=22)
@@ -63,7 +62,7 @@ def iter_frames(clip, style, labels=True, indices=None):
             if style == "lab":
                 footprint(model, d, renderer.scene)
             rgb = renderer.render()
-            if style == "supermimic" and labels:
+            if style == "light" and labels:
                 rgb = caption(rgb, name, k)
             yield np.ascontiguousarray(rgb)
 
@@ -126,7 +125,7 @@ def movie(clip, path, style, labels=True, nvenc=False):
             "-pix_fmt",
             "yuv420p",
             "-crf",
-            "20" if style == "supermimic" else "17",
+            "20" if style == "light" else "17",
             "-threads",
             "6",
         ]
@@ -149,7 +148,7 @@ def movie(clip, path, style, labels=True, nvenc=False):
 
 def gif(path, style, *, out=None, width=None):
     out = out or path.with_suffix(".gif")
-    width = width or (768 if style == "supermimic" else 512)
+    width = width or (768 if style == "light" else 512)
     filt = f"scale={width}:-2:flags=lanczos"
     cmd = FFMPEG + ["-i", str(path)]
     # Separate passes bound memory for long 50 fps clips.
@@ -218,13 +217,13 @@ def reel(folder):
             ],
             check=True,
         )
-        gif(tmp, "supermimic", out=folder / "vibe_motion.gif", width=480)
+        gif(tmp, "light", out=folder / "vibe_motion.gif", width=480)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("clips", nargs="*", metavar="CLIP", help="NPZ stems, default: " + ", ".join(CLIPS))
-    parser.add_argument("--style", choices=STYLES, default="supermimic")
+    parser.add_argument("--style", choices=STYLES, default="light")
     parser.add_argument("--source", type=Path, default=BASE / "motions")
     parser.add_argument("--output", type=Path, help="defaults to previews/ or previews/lab/")
     parser.add_argument(
@@ -234,14 +233,14 @@ def main():
     parser.add_argument(
         "--overview-only",
         action="store_true",
-        help="Assemble existing SuperMimic GIFs into the README preview",
+        help="Assemble existing light-view GIFs into the README preview",
     )
     args = parser.parse_args()
-    out = args.output or BASE / ("previews" if args.style == "supermimic" else "previews/lab")
+    out = args.output or BASE / ("previews" if args.style == "light" else "previews/lab")
     out.mkdir(exist_ok=True, parents=True)
     if args.overview_only:
-        if args.style != "supermimic":
-            parser.error("The overview uses the single-clip SuperMimic videos.")
+        if args.style != "light":
+            parser.error("The overview requires the light view.")
         reel(out)
         return
     for key in args.clips or CLIPS:

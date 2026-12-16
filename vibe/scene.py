@@ -162,14 +162,15 @@ def load_lab():
         root = ET.fromstring(z.read("t800pro-lab-render.xml"))
         files = {}
         for node in root.findall("asset/*[@file]"):
-            key = Path(node.get("file")).name
-            node.set("file", key)
+            key = node.get("file")
+            if key != Path(key).name or "\\" in key or key == "..":
+                raise ValueError("Expected flat asset filenames in the visual model")
             files[key] = z.read(key)
     return root, files
 
 
 def apply_stage(root, style):
-    """Use the recorded SuperMimic stage, or the toolkit's T800 evaluation view."""
+    """Configure the light or dark MuJoCo stage."""
     world = root.find("worldbody")
     asset = root.find("asset")
     for key in ("geom", "light"):
@@ -180,8 +181,8 @@ def apply_stage(root, style):
             if elem.get("name").startswith("stage_"):
                 asset.remove(elem)
     root.remove(root.find("visual"))
-    if style == "supermimic":
-        bg = ET.parse(ASSET / "supermimic.xml")
+    if style == "light":
+        bg = ET.parse(ASSET / "light.xml")
         root.append(bg.find("visual"))
         world.extend(bg.find("worldbody"))
         asset.extend(bg.find("asset"))
@@ -259,7 +260,7 @@ def apply_stage(root, style):
         raise ValueError(style)
 
 
-def scene(name, sizes, width=960, height=540, style="supermimic"):
+def scene(name, sizes, width=960, height=540, style="light"):
     root, files = load_lab()
     apply_stage(root, style)
     area = root.find("visual/global")
@@ -272,7 +273,7 @@ def scene(name, sizes, width=960, height=540, style="supermimic"):
     elif name == "box_lift":
         add_box(asset, world, sizes)
     model = mj.MjModel.from_xml_string(ET.tostring(root, encoding="unicode"), assets=files)
-    if style == "supermimic":
+    if style == "light":
         model.vis.headlight.ambient[:] = 0.45
         model.vis.headlight.diffuse[:] = 0.55
     else:
@@ -295,7 +296,7 @@ class Camera:
         self.dist = None
         self.cam = mj.MjvCamera()
         self.cam.type = mj.mjtCamera.mjCAMERA_FREE
-        if style == "supermimic":
+        if style == "light":
             self.cam.distance, self.cam.azimuth, self.cam.elevation = 3.6, 135.0, -12.0
             self.center = np.c_[qpos[:, :2], np.full(len(qpos), 0.75)]
         else:
@@ -393,7 +394,6 @@ def pose(model, d, qpos, xyz, quat):
     d.qpos[:] = qpos
     d.mocap_pos[:] = xyz
     d.mocap_quat[:] = quat[:, [3, 0, 1, 2]]
-    # The single-clip SuperMimic renderer calls mj_kinematics only.
     # Updating the directional light here would overexpose its checkerboard.
     mj.mj_kinematics(model, d)
     if model.nlight == 2:

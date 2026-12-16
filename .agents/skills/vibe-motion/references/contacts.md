@@ -4,7 +4,7 @@
 
 统一使用 [T800 Pro 资产](../../../../assets/README.md)。`tracking.xml` 和脚底凸包负责求解，`serial_t800pro_25.urdf` 独立复算，`lab.zip` 中的评测网格负责显示与三角网检查。训练顺序见 [source.json](../../../../assets/t800pro/source.json)。J18–J26、J32–J40 共 18 轴固定为 0，保留 25 个活动关节。
 
-外形存疑时先对照官方三视图、手部锁定值、贴图及 46 个连杆的正向运动学。SuperMimic 原脚本绑定 G1，只复用场景、头灯、跟随镜头和编码，保留 T800 Pro 本体。直接用 [replay.py](../../../../vibe/replay.py) 驱动 MuJoCo 运动学，按帧写入 qpos 和道具位姿。
+外形存疑时先对照官方三视图、手部锁定值、贴图及 46 个连杆的正向运动学。直接用 [replay.py](../../../../vibe/replay.py) 驱动 MuJoCo 运动学，按帧写入 qpos 和道具位姿。
 
 ## 运球
 
@@ -33,6 +33,6 @@
 | 手悬空、箱子滑动 | 对齐接触时序、道具尺寸、掌面法线、切向目标和负载。检查整个持物段 |
 | 画面中的姿态和数据不符 | 确认 `*_quat` 全部为 XYZW，`qpos` 根为 XYZ 加 WXYZ。复查时钟和关节名顺序 |
 
-[verify.py](../../../../vibe/verify.py) 要求支撑漂移小于 0.1 mm、有效手接触间隙小于 0.05 mm、双手夹持滑移小于 0.1 mm。它们是合成几何的数值阈值。GIF 每帧 20 ms，NPZ 和 GIF 帧数相同。用 `np.load(path, allow_pickle=False)` 读数据。仅当需要核对原开发机的上游仓库时使用 `python -m vibe.verify --local --media`，此命令检查已登记原作。新配方用 skill 的单次报告。
+[verify.py](../../../../vibe/verify.py) 要求支撑漂移小于 0.1 mm、有效手接触间隙小于 0.05 mm、双手夹持滑移小于 0.1 mm。它们是合成几何的数值阈值。GIF 每帧 20 ms，NPZ 和 GIF 帧数相同。用 `np.load(path, allow_pickle=False)` 读数据。用 `python -m vibe.verify --media` 校验仓库中的示例和 GIF。新配方用 skill 的单次报告。
 
 扩充道具时从 `vibe.rig.scene_kind` 开始，同步适配场景、碰撞、手目标、接触点导出、网格检查和测试。现有模板没有覆盖任意物体形状或主动手指抓取。

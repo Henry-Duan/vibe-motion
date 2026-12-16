@@ -3,14 +3,14 @@
     "engineai_revision": "1d2d7601f520f716863c32a83abe9c77b26ee06c",
     "urdf_25_sha256": "474817af0717583086b37bf7a679e6657173d2740b2142bc5037b31954aada2d",
     "mjcf_sha256": "ade4f9171f4cd43b61e7f7d1cd1cd283ed8cfd4ba584a2b48e9494dbc480c878",
-    "lab_xml_sha256": "45d5a66d9f509c53697762278b14ef38b9b37b49e98d4a6faa6e3d86bb6de2bc",
+    "lab_xml_sha256": "27fff5f6b1dc1fa553cb0f0df5f552f08a748150116703bba443259bcdbbc4ab",
     "registered_25_axis_visual_sources": 44,
     "active": 25,
     "zero_locked": 18,
     "links": 46,
     "verified_lab_files": 100,
-    "lab_zip_sha256": "6845b5780384390cb54b035fdfd46e53fdb6c7a95c3d883adb96d7409ad292be",
-    "supermimic_stage_sha256": "f63eb2c0ece88e7e2a09f5361459c98804da99313870ccc62194dd4f289edf90"
+    "lab_zip_sha256": "c6afeff2ea2ecff07e5affae237804ee04d84c7d096ebd780d0fa68fa5cc4b82",
+    "light_stage_sha256": "f63eb2c0ece88e7e2a09f5361459c98804da99313870ccc62194dd4f289edf90"
   },
   "motion": {
     "sidestep": {
@@ -96,19 +96,6 @@
       "peak_lift_m": 0.28999999999999976,
       "final_lift_m": 0.27999999999999997
     }
-  },
-  "upstream": {
-    "passed_native_loader": [
-      "sidestep",
-      "basketball",
-      "box_lift"
-    ],
-    "native_loader_sha256": "c7d4ddbe677858dfcb445010323264e64f509900b69e1e506a47fa0bca459392",
-    "bank_joints_sha256": "09f940a4eb8fe1f073afabddf999cb957437a880d1f903c43c51c5e41006a75c",
-    "official_mesh_and_texture_matches": 46,
-    "supermimic_render_py_sha256": "a935576fa4b4ab6dbf47c4370ed9a654543cdeed39dfad90e3c725b8c24c45e8",
-    "supermimic_stage_matches": true,
-    "t800pro_lab_xml_matches": true
   },
   "previews": {
     "previews/sidestep.gif": {

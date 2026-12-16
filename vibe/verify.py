@@ -2,7 +2,6 @@
 
 import argparse
 import json
-import runpy
 import subprocess
 from hashlib import sha256
 from pathlib import Path
@@ -62,8 +61,10 @@ def check_assets():
         assert sha256(raw).hexdigest() == info["xml_sha256"]
         hashes = {Path(k).name: v for k, v in info["sources"].items()}
         hashes.update(info["meshes"])
-        files = [Path(m.get("file")).name for m in ET.fromstring(raw).findall("asset/*[@file]")]
+        files = [m.get("file") for m in ET.fromstring(raw).findall("asset/*[@file]")]
         assert len(set(files)) == 100
+        assert all(f == Path(f).name and "\\" not in f for f in files)
+        assert set(z.namelist()) == set(files) | {"visual-provenance.json", "t800pro-lab-render.xml"}
         for fn in files:
             assert sha256(z.read(fn)).hexdigest() == hashes[fn], fn
     for side in SIDE:
@@ -80,7 +81,7 @@ def check_assets():
         links=len(BODY),
         verified_lab_files=len(set(files)),
         lab_zip_sha256=digest(ASSET / "lab.zip"),
-        supermimic_stage_sha256=digest(ASSET / "supermimic.xml"),
+        light_stage_sha256=digest(ASSET / "light.xml"),
     )
 
 
@@ -296,27 +297,8 @@ def check_media(path, n):
     return dict(frames=n, fps=FPS, size_px=[stream["width"], stream["height"]], sha256=digest(path))
 
 
-def local_sources():
-    """Additional checks on the development machine, unnecessary for replay."""
-    upstream = Path("/storage/bfm0_t800pro_25dof/cache/t800pro/engineai_visual_upstream")
-    native = Path("/storage/engineai-humanoid-toolkit/vendor/partymimic/src/partymimic/supersonic_motion.py")
-    bank = Path(
-        "/storage/supersonic_t800pro_25dof/training_port/data/motionbricks_ft_20261203/bank/train/joint_names.json"
-    )
-    from .import_assets import LAB, SUPER, stage_snapshot
-
-    assert stage_snapshot() == (ASSET / "supermimic.xml").read_bytes()
-    with ZipFile(ASSET / "lab.zip") as z:
-        assert z.read("t800pro-lab-render.xml") == (LAB / "t800pro-lab-render.xml").read_bytes()
-    loader = runpy.run_path(str(native))["load_native_motion"]
-    joints = tuple(json.loads(bank.read_text()))
-    assert list(joints) == JOINT
-    for clip in SCORES:
-        path = BASE / "motions" / f"{clip}.npz"
-        r, w, q, rate = loader(str(path), joints)
-        with np.load(path) as z:
-            np.testing.assert_allclose(np.c_[r, w, q], z["qpos"], atol=5.0e-7)
-        assert rate == FPS
+def check_upstream(upstream):
+    """Check the pinned vendor revision against a user-supplied Git checkout."""
 
     def blob(key):
         return subprocess.check_output(
@@ -332,20 +314,12 @@ def local_sources():
                 assert sha256(blob(key)).hexdigest() == expected, key
                 count += 1
     assert count == 46
-    return dict(
-        passed_native_loader=list(SCORES),
-        native_loader_sha256=digest(native),
-        bank_joints_sha256=digest(bank),
-        official_mesh_and_texture_matches=count,
-        supermimic_render_py_sha256=digest(SUPER),
-        supermimic_stage_matches=True,
-        t800pro_lab_xml_matches=True,
-    )
+    return dict(official_mesh_and_texture_matches=count)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--local", action="store_true", help="compare to original development repositories")
+    parser.add_argument("--upstream", type=Path, help="path to the EngineAI robot description Git checkout")
     parser.add_argument("--media", action="store_true", help="decode and count all GIF frames")
     parser.add_argument("--report", type=Path, help="optional JSON destination")
     args = parser.parse_args()
@@ -356,9 +330,9 @@ def main():
         info = check_clip(BASE / "motions" / f"{name}.npz")
         results["motion"][name] = info
         print(f"PASS  {name:<12}  {info['frames']:>4} frames   {info['duration_s']:.2f} s", flush=True)
-    if args.local:
-        results["upstream"] = local_sources()
-        print("PASS  original 25-axis CAD, motion bank and native loader", flush=True)
+    if args.upstream:
+        results["upstream"] = check_upstream(args.upstream)
+        print("PASS  official T800 Pro URDF, meshes and textures", flush=True)
     if args.media:
         results["previews"] = {}
         for folder in ("previews", "previews/lab"):

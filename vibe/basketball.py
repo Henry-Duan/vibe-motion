@@ -1,4 +1,4 @@
-"""Retimed adaptation of the supplied 13.6–29.5 s basketball phrase.
+"""Basketball sequence retimed from a video reference for the T800 Pro.
 
 All paths are authored in metres in T800 Pro's world, facing +X. The six
 crossovers alternate a low split step with a higher receiving accent. Each

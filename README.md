@@ -18,21 +18,21 @@
 
 ## 动作示例
 
-| 动作 | 帧数 | 时长 | Motion | SuperMimic | 评测视角 |
+| 动作 | 帧数 | 时长 | Motion | 浅色视角 | 评测视角 |
 |---|---:|---:|---|---|---|
 | 闪身步 · 可循环 | 166 | 3.32 s | [NPZ](motions/sidestep.npz) | [GIF](previews/sidestep.gif) | [GIF](previews/lab/sidestep.gif) |
 | 篮球 · 运球、转身、托球、抖肩 | 930 | 18.60 s | [NPZ](motions/basketball.npz) | [GIF](previews/basketball.gif) | [GIF](previews/lab/basketball.gif) |
 | 桌前抬箱 · 双手夹持 | 215 | 4.30 s | [NPZ](motions/box_lift.npz) | [GIF](previews/box_lift.gif) | [GIF](previews/lab/box_lift.gif) |
 
 - 闪身步先虚晃，再向右切步、并脚、反向回位。骨盆横向跨度约 64 cm。
-- 篮球取自所提供视频约 13.6–29.5 秒的动作段，按机器人步幅和锁腕条件重新编排节奏。11 次运球落地，含 5 次胯下换手。转身时双手护球，转球时用掌面承托。球出画后仍有完整的弹跳与滚动轨迹。
+- **篮球动作有视频参考。** 运球、转身和抖肩的节奏按 T800 Pro 的步幅和锁腕条件重新编排。原片未随仓库发布，复现只需仓库内的动作脚本和资产。11 次运球落地，含 5 次胯下换手。转身时双手护球，转球时用掌面承托。球出画后仍有完整的弹跳与滚动轨迹。
 - 桌面高 78 cm，箱子尺寸 26 × 41.2 × 26.8 cm。第 76 帧夹紧，第 92 帧开始提起，抬高 29 cm，回落 1 cm 后抱稳。帧号从零开始。
 
 这是运动学参考数据。接触和物体姿态随时间记录，尚未经过闭环策略跟踪或实机测试。
 
 ## 读取数据
 
-每个 NPZ 可用 `np.load(path, allow_pickle=False)` 打开。已用本机 PartyMimic 的 `load_native_motion` 读取，关节次序与 T800 Pro 25DOF MotionBricks 训练库一致。坐标采用米、秒、弧度，右手系，Z 向上。初始朝向约为 +X，机器人左侧为 +Y。
+每个 NPZ 可用 `np.load(path, allow_pickle=False)` 打开。25 个关节的顺序见 [source.json](assets/t800pro/source.json) 中的 `joint_order`。坐标采用米、秒、弧度，右手系，Z 向上。初始朝向约为 +X，机器人左侧为 +Y。
 
 | 字段 | 约定 |
 |---|---|

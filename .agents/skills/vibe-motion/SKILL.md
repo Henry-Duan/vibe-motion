@@ -26,6 +26,6 @@ if [ -x .venv/bin/python ]; then PY=.venv/bin/python; fi
 "$PY" "$SK/scripts/bake.py" build/my_action.py
 ```
 
-[bake.py](scripts/bake.py) 为每次试做新建 `build/vibe-motion/` 子目录，保留源配方和内部校验。调试用 `--data-only`、`--verbose`，定稿默认 SuperMimic 视角，`--style lab` 切换评测视角。
+[bake.py](scripts/bake.py) 为每次试做新建 `build/vibe-motion/` 子目录，保留源配方和内部校验。调试用 `--data-only`、`--verbose`，定稿默认 MuJoCo 浅色视角，`--style lab` 切换评测视角。
 
 仅在需要查接口时看[原地手势](assets/wave.py)、[移动步法](../../../vibe/actions.py)、[弹跳接触](assets/bounce.py)或[双手夹持](assets/box_low.py)。新道具要同步实现几何、接触约束和验证。
