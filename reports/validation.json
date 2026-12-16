@@ -1,0 +1,232 @@
+{
+  "assets": {
+    "engineai_revision": "1d2d7601f520f716863c32a83abe9c77b26ee06c",
+    "urdf_25_sha256": "474817af0717583086b37bf7a679e6657173d2740b2142bc5037b31954aada2d",
+    "mjcf_sha256": "ade4f9171f4cd43b61e7f7d1cd1cd283ed8cfd4ba584a2b48e9494dbc480c878",
+    "lab_xml_sha256": "45d5a66d9f509c53697762278b14ef38b9b37b49e98d4a6faa6e3d86bb6de2bc",
+    "registered_25_axis_visual_sources": 44,
+    "active": 25,
+    "zero_locked": 18,
+    "links": 46,
+    "verified_lab_files": 100,
+    "lab_zip_sha256": "6845b5780384390cb54b035fdfd46e53fdb6c7a95c3d883adb96d7409ad292be",
+    "supermimic_stage_sha256": "f63eb2c0ece88e7e2a09f5361459c98804da99313870ccc62194dd4f289edf90"
+  },
+  "motion": {
+    "sidestep": {
+      "frames": 166,
+      "fps": 50,
+      "duration_s": 3.32,
+      "sha256": "945ee52b439ab31d5fbdd2d0682b05c1da99cf9a5adcb06273d63d5a76e479bf",
+      "min_joint_margin_rad": 0.009943239084124755,
+      "peak_speed_fraction": 0.29426088136377415,
+      "hand_contact_frames": [
+        0,
+        0
+      ],
+      "tracking_penetrations": 0,
+      "urdf_max_link_delta_m": 8.968100940422724e-16,
+      "urdf_max_rotation_element_delta": 8.881784197001252e-16,
+      "visual_fk_max_abs_delta": 1.2212453270876722e-15,
+      "stance_drift_bound_mm": 0.00019341376888251763,
+      "min_sole_height_mm": -0.00010890591072010292,
+      "mesh_pairs_tested_after_culling": 3367,
+      "mesh_intersections": 0,
+      "pelvis_lateral_span_m": 0.6440907007919732
+    },
+    "basketball": {
+      "frames": 930,
+      "fps": 50,
+      "duration_s": 18.6,
+      "sha256": "537da06d6d766ec440537fb737a75ddf0f8c5c29f5cfad2778099962c254cad9",
+      "min_joint_margin_rad": 0.009947790773232212,
+      "peak_speed_fraction": 0.41423082215993173,
+      "hand_contact_frames": [
+        190,
+        324
+      ],
+      "tracking_penetrations": 0,
+      "urdf_max_link_delta_m": 1.114724181185034e-15,
+      "urdf_max_rotation_element_delta": 1.1102230246251565e-15,
+      "visual_fk_max_abs_delta": 1.2212453270876722e-15,
+      "stance_drift_bound_mm": 0.0014456089232609557,
+      "min_sole_height_mm": -0.00017769051130489544,
+      "mesh_pairs_tested_after_culling": 18844,
+      "mesh_intersections": 0,
+      "max_hand_gap_mm": 6.938893903907228e-13,
+      "free_hand_min_gap_mm": 1.4997197735341223,
+      "ball_to_nonhand_min_mm": 9.410880180333924,
+      "dribble_impact_frames": [
+        48,
+        91,
+        130,
+        173,
+        207,
+        241,
+        286,
+        325,
+        370,
+        486,
+        582
+      ],
+      "release_frame": 663,
+      "ballistic_max_accel_error_m_s2": 4.47585959503345e-12
+    },
+    "box_lift": {
+      "frames": 215,
+      "fps": 50,
+      "duration_s": 4.3,
+      "sha256": "58a7a2f25a626e557153159d98fe3c64e2140ec2614ca4dfee04e9c22398cc80",
+      "min_joint_margin_rad": 0.043647681271815175,
+      "peak_speed_fraction": 0.13052374944715447,
+      "hand_contact_frames": [
+        139,
+        139
+      ],
+      "tracking_penetrations": 0,
+      "urdf_max_link_delta_m": 1.0168735354711062e-15,
+      "urdf_max_rotation_element_delta": 9.992007221626409e-16,
+      "visual_fk_max_abs_delta": 1.4432899320127035e-15,
+      "stance_drift_bound_mm": 0.00013228733690998114,
+      "min_sole_height_mm": -0.00012894110451577845,
+      "mesh_pairs_tested_after_culling": 1773,
+      "mesh_intersections": 0,
+      "max_hand_gap_mm": 0.0025345219152317355,
+      "max_grip_slip_mm": 0.00409605494549511,
+      "peak_lift_m": 0.28999999999999976,
+      "final_lift_m": 0.27999999999999997
+    }
+  },
+  "upstream": {
+    "passed_native_loader": [
+      "sidestep",
+      "basketball",
+      "box_lift"
+    ],
+    "native_loader_sha256": "c7d4ddbe677858dfcb445010323264e64f509900b69e1e506a47fa0bca459392",
+    "bank_joints_sha256": "09f940a4eb8fe1f073afabddf999cb957437a880d1f903c43c51c5e41006a75c",
+    "official_mesh_and_texture_matches": 46,
+    "supermimic_render_py_sha256": "a935576fa4b4ab6dbf47c4370ed9a654543cdeed39dfad90e3c725b8c24c45e8",
+    "supermimic_stage_matches": true,
+    "t800pro_lab_xml_matches": true
+  },
+  "previews": {
+    "previews/sidestep.mp4": {
+      "frames": 166,
+      "fps": 50,
+      "size_px": [
+        960,
+        540
+      ],
+      "sha256": "ed73331976217ad13d38fe1eedf0aa223f3bff31f06268de010caf382441e993"
+    },
+    "previews/sidestep.gif": {
+      "frames": 166,
+      "fps": 50,
+      "size_px": [
+        768,
+        432
+      ],
+      "sha256": "64fa6155c9a82500285b1d194561955d3416db5d025673fd73d338ab6859edb5"
+    },
+    "previews/basketball.mp4": {
+      "frames": 930,
+      "fps": 50,
+      "size_px": [
+        960,
+        540
+      ],
+      "sha256": "4e8ce4cb697fe47669c5c7946f8d1f24c209101a710073053c69ecef0ff98f06"
+    },
+    "previews/basketball.gif": {
+      "frames": 930,
+      "fps": 50,
+      "size_px": [
+        768,
+        432
+      ],
+      "sha256": "d9a823feec7c0ef456802cd6bffeaeea5793dffeb6c8eb052f105c5f0eb2c5db"
+    },
+    "previews/box_lift.mp4": {
+      "frames": 215,
+      "fps": 50,
+      "size_px": [
+        960,
+        540
+      ],
+      "sha256": "744d238d041692d177175bdc03bcd9ee59360aa357c6362ba72f933c918505a4"
+    },
+    "previews/box_lift.gif": {
+      "frames": 215,
+      "fps": 50,
+      "size_px": [
+        768,
+        432
+      ],
+      "sha256": "c9ced3a13bb1127a3564c61bdb3368d499c939446f388420138d10c64f72ee85"
+    },
+    "previews/lab/sidestep.mp4": {
+      "frames": 166,
+      "fps": 50,
+      "size_px": [
+        1920,
+        2160
+      ],
+      "sha256": "b6462e316e6af836fc5f85737372d5ab42b88d23a683f61b93251b1583e79a54"
+    },
+    "previews/lab/sidestep.gif": {
+      "frames": 166,
+      "fps": 50,
+      "size_px": [
+        512,
+        576
+      ],
+      "sha256": "f1dbae734f2e39add453950abd38beb466e108135d31c29be5eaca9eaecc856b"
+    },
+    "previews/lab/basketball.mp4": {
+      "frames": 930,
+      "fps": 50,
+      "size_px": [
+        1920,
+        2160
+      ],
+      "sha256": "8bb1d77580d2a98dbc4ffe1f7c28542c535093cf3efa438f14e5a9a3b07bf7fd"
+    },
+    "previews/lab/basketball.gif": {
+      "frames": 930,
+      "fps": 50,
+      "size_px": [
+        512,
+        576
+      ],
+      "sha256": "229dd464b23163bda0a0acd45d4a79f3344dba54b847f44747fa19efa3380284"
+    },
+    "previews/lab/box_lift.mp4": {
+      "frames": 215,
+      "fps": 50,
+      "size_px": [
+        1920,
+        2160
+      ],
+      "sha256": "854e11cd72a2757e1c159b59a2de510beb787d7d77ce9175b398fb67cf1d722f"
+    },
+    "previews/lab/box_lift.gif": {
+      "frames": 215,
+      "fps": 50,
+      "size_px": [
+        512,
+        576
+      ],
+      "sha256": "ba719c5822ef137825724ebbe26ee9e60bab98b67aad156c25dcd245249bb57e"
+    },
+    "previews/vibe_motion.mp4": {
+      "frames": 1311,
+      "fps": 50,
+      "size_px": [
+        960,
+        540
+      ],
+      "sha256": "eb172dc10413de92d0a3d7c0fee731691e42451235d54f25531ad2264d1224d2"
+    }
+  }
+}

@@ -1,0 +1,5 @@
+-r requirements.txt
+pytest>=8
+ruff>=0.12
+# Only needed to refresh contact.npz from original DAE files.
+pycollada>=0.9
