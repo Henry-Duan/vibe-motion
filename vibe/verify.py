@@ -35,6 +35,7 @@ from .rig import (
     G,
     angular_velocity,
     fk,
+    scene_kind,
 )
 from .scene import pose, scene
 
@@ -107,8 +108,7 @@ def compare_fk(d):
     r_delta = np.abs(np.stack([ref[n][1] for n in BODY], 1) - rot).max()
     assert p_delta < 1.0e-6 and r_delta < 2.0e-6, (p_delta, r_delta)
     # Compile and drive the actual display MJCF as well, including locked fingers.
-    name = d["motion_key"].item()
-    visual = scene(name, d["object_size"])
+    visual = scene(scene_kind(d["object_names"]), d["object_size"])
     indices = [visual.body(n).id for n in BODY]
     state = mj.MjData(visual)
     replay_err = 0.0
@@ -149,11 +149,39 @@ def check_feet(d):
     return {"stance_drift_bound_mm": float(worst * 1000), "min_sole_height_mm": float(floor * 1000)}
 
 
-def check_clip(path):
+def check_score(score):
+    """Reject ambiguous phase labels and unsupported contacts before fitting."""
+    assert score.n >= 4
+    frames = list(score.phases)
+    assert frames and frames[0] == 0 and frames == sorted(frames) and frames[-1] < score.n
+    assert all(isinstance(f, (int, np.integer)) for f in frames)
+    assert all(isinstance(label, str) and label.strip() for label in score.phases.values())
+    assert score.sizes.shape == (len(score.object_names), 3) and np.all(score.sizes > 0)
+    if score.kind == "solo":
+        assert not (score.hand.any() or score.prop_floor.any() or score.prop_table.any())
+    elif score.kind == "basketball":
+        assert score.hand.any() and not score.prop_table.any()
+        np.testing.assert_allclose(score.sizes, 2 * RADIUS, atol=1e-10)
+    elif score.kind == "box_lift":
+        # The grip and mesh checks assume parallel sides and a fixed, upright table.
+        assert score.hand.any() and not score.prop_floor.any()
+        np.testing.assert_array_equal(score.hand[:, 0], score.hand[:, 1])
+        np.testing.assert_allclose(score.quats[..., :3], 0, atol=1e-10)
+        np.testing.assert_allclose(np.ptp(score.objects[:, 1], axis=0), 0, atol=1e-10)
+        np.testing.assert_allclose(score.objects[0, 1, 2] + score.sizes[1, 2] / 2, 0.78)
+
+
+def check_clip(path, *, score=None):
+    """Use the supplied choreography for new clips, or look up a delivered clip."""
     with np.load(path, allow_pickle=False) as f:
         d = dict(f)
     name = d["motion_key"].item()
-    score = SCORES[name]()
+    if score is None:
+        score = SCORES[name]()
+    check_score(score)
+    assert name == score.name and d["loop"].item() == score.loop
+    np.testing.assert_array_equal(d["phase_frame"], list(score.phases))
+    np.testing.assert_array_equal(d["phase_name"], list(score.phases.values()))
     n = len(d["qpos"])
     assert n == score.n and d["fps"].item() == FPS and int(d["phase_frame"][-1]) < n
     assert tuple(d["joint_names"]) == tuple(JOINT) and list(d["body_names"]) == BODY
@@ -185,6 +213,13 @@ def check_clip(path):
     check(d["foot_contact"], score.planted)
     check(d["object_pos"], score.objects)
     check(d["object_quat"], score.quats)
+    check(d["object_size"], score.sizes)
+    check(d["object_floor_contact"], score.prop_floor)
+    check(d["box_table_contact"], score.prop_table)
+    if score.kind == "basketball":
+        assert not d["contact_valid"][:, :, 1:].any()
+    if score.kind == "box_lift":
+        check(d["contact_valid"].all(-1), score.hand)
     margin = np.minimum(d["dof_pos"] - LIMIT[:, 0], LIMIT[:, 1] - d["dof_pos"]).min()
     speed = np.abs(np.diff(d["dof_pos"], axis=0) * FPS / VEL).max()
     assert margin >= 0 and speed < 1, (margin, speed)
@@ -203,7 +238,7 @@ def check_clip(path):
     info.update(compare_fk(d))
     info.update(check_feet(d))
     info.update(Surfaces(d).run())
-    if name == "basketball":
+    if score.kind == "basketball":
         ball = d["object_pos"][:, 0]
         ground = d["object_floor_contact"]
         held = d["hand_contact"].any(1)
@@ -211,19 +246,24 @@ def check_clip(path):
         assert ball[:, 2].min() >= RADIUS - 1.0e-10 and not (ground & held).any()
         free = ~(ground | held)[1:-1]
         acc = np.diff(ball, axis=0, n=2) * FPS**2
-        g_error = np.linalg.norm(acc[free] + np.array([0, 0, G]), axis=1).max()
+        g_error = np.linalg.norm(acc[free] + np.array([0, 0, G]), axis=1).max(initial=0.0)
         assert g_error < 1.0e-7
-        last = int(np.flatnonzero(held)[-1])
-        impacts = np.flatnonzero(ground[:last])
-        assert len(impacts) == 11
-        assert (acc[61:359, 2][held[62:360]] < -G + 1.0e-6).all()
+        last_hold = int(np.flatnonzero(held)[-1])
+        releases = np.flatnonzero(held[:-1] & ~held[1:])
+        impacts = np.flatnonzero(ground[:last_hold])
+        if name == "basketball":
+            assert len(impacts) == 11
+            assert (acc[61:359, 2][held[62:360]] < -G + 1.0e-6).all()
         info.update(
             dribble_impact_frames=impacts.tolist(),
-            release_frame=last,
+            release_frame=int(releases[-1]) if releases.size else None,
             ballistic_max_accel_error_m_s2=float(g_error),
         )
-    if name == "sidestep":
+    if score.loop:
         check(d["qpos"][0], d["qpos"][-1], atol=1.0e-7)
+        check(d["object_pos"][0], d["object_pos"][-1], atol=1.0e-7)
+        check(abs((d["object_quat"][0] * d["object_quat"][-1]).sum(-1)), 1, atol=1.0e-7)
+    if name == "sidestep":
         assert not d["hand_contact"].any()
         info["pelvis_lateral_span_m"] = float(np.ptp(d["root_pos"][:, 1]))
     return info
@@ -306,7 +346,7 @@ def local_sources():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--local", action="store_true", help="compare to original development repositories")
-    parser.add_argument("--media", action="store_true", help="decode and count all GIF and MP4 frames")
+    parser.add_argument("--media", action="store_true", help="decode and count all GIF frames")
     parser.add_argument("--report", type=Path, help="optional JSON destination")
     args = parser.parse_args()
     if not __debug__:
@@ -323,11 +363,10 @@ def main():
         results["previews"] = {}
         for folder in ("previews", "previews/lab"):
             for name in SCORES:
-                for ext in (".mp4", ".gif"):
-                    file = folder + "/" + name + ext
-                    results["previews"][file] = check_media(BASE / file, results["motion"][name]["frames"])
-                    print("PASS ", file, flush=True)
-        reel = "previews/vibe_motion.mp4"
+                file = f"{folder}/{name}.gif"
+                results["previews"][file] = check_media(BASE / file, results["motion"][name]["frames"])
+                print("PASS ", file, flush=True)
+        reel = "previews/vibe_motion.gif"
         length = sum(r["frames"] for r in results["motion"].values())
         results["previews"][reel] = check_media(BASE / reel, length)
         print("PASS ", reel, flush=True)

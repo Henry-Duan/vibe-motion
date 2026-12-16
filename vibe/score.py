@@ -4,7 +4,7 @@ import numpy as np
 from scipy.interpolate import CubicSpline, PchipInterpolator
 from scipy.ndimage import gaussian_filter1d
 
-from .rig import ARMS, FPS, SIGN, SOLE_Z, G
+from .rig import ARMS, FPS, SIGN, SOLE_Z, G, scene_kind
 
 
 def smooth(x):
@@ -49,6 +49,7 @@ class Score:
         self.feet = np.zeros((n, 2, 6))
         self.planted = np.ones((n, 2), bool)
         self.hand = np.zeros((n, 2), bool)
+        self.tuck = np.zeros(n)
         self.loads = np.zeros((n, 9))
         self.object_names = []
         self.objects = np.empty((n, 0, 3))
@@ -64,6 +65,10 @@ class Score:
         self.local = np.zeros((n, 2, 3))
         self.local[:] = [0.019, 0, -0.084]
         self.ground_mu = 0.82
+
+    @property
+    def kind(self):
+        return scene_kind(self.object_names)
 
     def body(self, keys, **opts):
         # frame, x y z, roll pitch yaw, spine yaw, head pitch yaw

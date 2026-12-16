@@ -111,15 +111,6 @@
     "t800pro_lab_xml_matches": true
   },
   "previews": {
-    "previews/sidestep.mp4": {
-      "frames": 166,
-      "fps": 50,
-      "size_px": [
-        960,
-        540
-      ],
-      "sha256": "ed73331976217ad13d38fe1eedf0aa223f3bff31f06268de010caf382441e993"
-    },
     "previews/sidestep.gif": {
       "frames": 166,
       "fps": 50,
@@ -128,15 +119,6 @@
         432
       ],
       "sha256": "64fa6155c9a82500285b1d194561955d3416db5d025673fd73d338ab6859edb5"
-    },
-    "previews/basketball.mp4": {
-      "frames": 930,
-      "fps": 50,
-      "size_px": [
-        960,
-        540
-      ],
-      "sha256": "4e8ce4cb697fe47669c5c7946f8d1f24c209101a710073053c69ecef0ff98f06"
     },
     "previews/basketball.gif": {
       "frames": 930,
@@ -147,15 +129,6 @@
       ],
       "sha256": "d9a823feec7c0ef456802cd6bffeaeea5793dffeb6c8eb052f105c5f0eb2c5db"
     },
-    "previews/box_lift.mp4": {
-      "frames": 215,
-      "fps": 50,
-      "size_px": [
-        960,
-        540
-      ],
-      "sha256": "744d238d041692d177175bdc03bcd9ee59360aa357c6362ba72f933c918505a4"
-    },
     "previews/box_lift.gif": {
       "frames": 215,
       "fps": 50,
@@ -164,15 +137,6 @@
         432
       ],
       "sha256": "c9ced3a13bb1127a3564c61bdb3368d499c939446f388420138d10c64f72ee85"
-    },
-    "previews/lab/sidestep.mp4": {
-      "frames": 166,
-      "fps": 50,
-      "size_px": [
-        1920,
-        2160
-      ],
-      "sha256": "b6462e316e6af836fc5f85737372d5ab42b88d23a683f61b93251b1583e79a54"
     },
     "previews/lab/sidestep.gif": {
       "frames": 166,
@@ -183,15 +147,6 @@
       ],
       "sha256": "f1dbae734f2e39add453950abd38beb466e108135d31c29be5eaca9eaecc856b"
     },
-    "previews/lab/basketball.mp4": {
-      "frames": 930,
-      "fps": 50,
-      "size_px": [
-        1920,
-        2160
-      ],
-      "sha256": "8bb1d77580d2a98dbc4ffe1f7c28542c535093cf3efa438f14e5a9a3b07bf7fd"
-    },
     "previews/lab/basketball.gif": {
       "frames": 930,
       "fps": 50,
@@ -200,15 +155,6 @@
         576
       ],
       "sha256": "229dd464b23163bda0a0acd45d4a79f3344dba54b847f44747fa19efa3380284"
-    },
-    "previews/lab/box_lift.mp4": {
-      "frames": 215,
-      "fps": 50,
-      "size_px": [
-        1920,
-        2160
-      ],
-      "sha256": "854e11cd72a2757e1c159b59a2de510beb787d7d77ce9175b398fb67cf1d722f"
     },
     "previews/lab/box_lift.gif": {
       "frames": 215,
@@ -219,14 +165,14 @@
       ],
       "sha256": "ba719c5822ef137825724ebbe26ee9e60bab98b67aad156c25dcd245249bb57e"
     },
-    "previews/vibe_motion.mp4": {
+    "previews/vibe_motion.gif": {
       "frames": 1311,
       "fps": 50,
       "size_px": [
-        960,
-        540
+        480,
+        270
       ],
-      "sha256": "eb172dc10413de92d0a3d7c0fee731691e42451235d54f25531ad2264d1224d2"
+      "sha256": "24411cb5e0f1458c41f232b3cb2104cdae90f8fec0e4c57eca00a90e1efe6c8a"
     }
   }
 }

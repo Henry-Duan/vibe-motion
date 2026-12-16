@@ -37,6 +37,15 @@ WRISTS = [f"LINK_WRIST_ROLL_{s}" for s in SIDE]
 FEET = [f"LINK_FOOT_{s}" for s in SIDE]
 
 
+def scene_kind(object_names):
+    """Select contact geometry by ordered props, independently of the clip ID."""
+    kinds = {(): "solo", ("basketball",): "basketball", ("carton", "table"): "box_lift"}
+    names = tuple(object_names)
+    if names not in kinds:
+        raise ValueError(f"Unsupported props or prop order: {names}")
+    return kinds[names]
+
+
 def rotation(euler):
     return Rotation.from_euler("xyz", euler).as_matrix()
 

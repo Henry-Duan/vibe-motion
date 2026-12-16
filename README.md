@@ -1,14 +1,28 @@
 # Vibe Motion · 众擎 T800 Pro
 
-[三条连播 · 26.22 秒](previews/vibe_motion.mp4)　[机器人三视图](previews/t800pro.png)　[逐帧校验](reports/validation.json)
+**Zero-shot 动作规划**　从一句任务描述和机器人资产出发，无需事先采集同类示范。默认 25 DOF，腕部和手指 18 轴锁零，输出 50 fps Motion NPZ 和 GIF。
 
-25 个活动关节，双腕和手指共 18 轴锁在零位。动作、GIF 和两种 MuJoCo 运动学回放均为 **50 fps**。
+[规划 SOP 与仓库 Skill](.agents/skills/vibe-motion/SKILL.md) · [逐帧校验](reports/validation.json)
 
-| 动作 | 帧数 | 时长 | 完整数据 | SuperMimic | T800 Pro 评测视角 |
+![T800 Pro 运动学回放，闪身步、运球转身与双手抬箱，26.22 秒](previews/vibe_motion.gif)
+
+## Zero-shot Motion Planning SOP
+
+1. **定义成功条件。** 将指令写成初态、目标、方向、次数、幅度和时长，选出可从轨迹直接验证的指标。
+2. **检查可达性。** 按机器人尺寸、关节限位和物体几何确定站位，试解关键姿态。
+3. **倒推接触时序。** 从目标倒排双脚支撑、手部接触、物体释放与落地。先排接触，再排骨盆、肩肘和视线。
+4. **求解全身轨迹。** 在 50 Hz 时间轴上联合处理限位、速度、平滑、碰撞与接触。交互动作同步求手和物体的相对位姿。
+5. **按指标验收。** 检验动作目标、脚滑、自碰和接触误差。回看 GIF，定位失败帧，修正关键姿态或时序后重算。
+
+在本仓库调用 `$vibe-motion`，给出动作意图即可。参考视频可选。
+
+## 动作示例
+
+| 动作 | 帧数 | 时长 | Motion | SuperMimic | 评测视角 |
 |---|---:|---:|---|---|---|
-| 闪身步 · 可循环 | 166 | 3.32 s | [NPZ](motions/sidestep.npz) | [GIF](previews/sidestep.gif) · [MP4](previews/sidestep.mp4) | [GIF](previews/lab/sidestep.gif) · [MP4](previews/lab/sidestep.mp4) |
-| 篮球 · 运球、转身、托球、抖肩 | 930 | 18.60 s | [NPZ](motions/basketball.npz) | [GIF](previews/basketball.gif) · [MP4](previews/basketball.mp4) | [GIF](previews/lab/basketball.gif) · [MP4](previews/lab/basketball.mp4) |
-| 桌前抬箱 · 双手夹持 | 215 | 4.30 s | [NPZ](motions/box_lift.npz) | [GIF](previews/box_lift.gif) · [MP4](previews/box_lift.mp4) | [GIF](previews/lab/box_lift.gif) · [MP4](previews/lab/box_lift.mp4) |
+| 闪身步 · 可循环 | 166 | 3.32 s | [NPZ](motions/sidestep.npz) | [GIF](previews/sidestep.gif) | [GIF](previews/lab/sidestep.gif) |
+| 篮球 · 运球、转身、托球、抖肩 | 930 | 18.60 s | [NPZ](motions/basketball.npz) | [GIF](previews/basketball.gif) | [GIF](previews/lab/basketball.gif) |
+| 桌前抬箱 · 双手夹持 | 215 | 4.30 s | [NPZ](motions/box_lift.npz) | [GIF](previews/box_lift.gif) | [GIF](previews/lab/box_lift.gif) |
 
 - 闪身步先虚晃，再向右切步、并脚、反向回位。骨盆横向跨度约 64 cm。
 - 篮球取自所提供视频约 13.6–29.5 秒的动作段，按机器人步幅和锁腕条件重新编排节奏。11 次运球落地，含 5 次胯下换手。转身时双手护球，转球时用掌面承托。球出画后仍有完整的弹跳与滚动轨迹。
@@ -39,7 +53,7 @@
 
 ```bash
 python -m pip install -r requirements.txt
-python -m vibe.replay basketball
+python .agents/skills/vibe-motion/scripts/bake.py .agents/skills/vibe-motion/assets/wave.py
 python -m vibe.replay
 python -m vibe.replay --style lab
 python -m vibe.replay --overview-only

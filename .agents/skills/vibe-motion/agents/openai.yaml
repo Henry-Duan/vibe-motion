@@ -1,0 +1,4 @@
+interface:
+  display_name: "Vibe Motion"
+  short_description: "从一句描述规划 T800 Pro 全身与物体交互动作，输出 50 fps NPZ 和 GIF"
+  default_prompt: "用 $vibe-motion 从零规划 T800 Pro 的原地挥手致意，不需要示范。检查脚底滑动与自碰撞，只交付 50 fps NPZ 和 GIF。"

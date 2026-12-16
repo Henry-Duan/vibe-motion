@@ -311,7 +311,7 @@ class Camera:
             if name == "box_lift":
                 self.center[:, 0] += 0.23
 
-    def fit(self, model, d, sc, qpos, xyz, quat, aspect):
+    def fit(self, model, d, sc, qpos, xyz, quat, aspect, last_hold):
         """Lab view, using the projected extent of all moving visual parts."""
         from itertools import product
 
@@ -343,7 +343,7 @@ class Camera:
             slope = (left.frustum_top - left.frustum_bottom) / (2 * left.frustum_near)
             pts = bounds @ d.geom_xmat[gids].reshape(-1, 3, 3).transpose(0, 2, 1) + d.geom_xpos[gids, None]
             # After the final throw the camera stays on the dancer.
-            if k > 663:
+            if k > last_hold:
                 pts = pts[~ball]
             pts = pts.reshape(-1, 3) - origin
             depth = pts @ f

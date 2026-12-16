@@ -2,6 +2,7 @@
 
 import argparse
 import os
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -16,7 +17,7 @@ import mujoco as mj
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-from .rig import BASE, FPS, JOINT
+from .rig import BASE, FPS, JOINT, scene_kind
 from .scene import Camera, footprint, pose, scene
 
 CLIPS = ("sidestep", "basketball", "box_lift")
@@ -40,19 +41,22 @@ def caption(image, name, k):
 
 def iter_frames(clip, style, labels=True, indices=None):
     name = clip["motion_key"].item()
-    if name not in CLIPS or list(clip["joint_names"]) != JOINT or int(clip["fps"]) != FPS:
+    if list(clip["joint_names"]) != JOINT or clip["fps"].item() != FPS:
         raise ValueError("Expected T800 Pro 25-DOF motion at 50 Hz")
     qpos, xyz, quat = map(clip.__getitem__, ["qpos", "object_pos", "object_quat"])
     width, height = STYLES[style]
-    model = scene(name, clip["object_size"], width, height, style)
+    kind = scene_kind(clip["object_names"])
+    model = scene(kind, clip["object_size"], width, height, style)
     order = [model.body(str(n)).mocapid[0] for n in clip["object_names"]]
     if order != list(range(model.nmocap)):
         raise ValueError("Mocap object order differs from the scene")
     d = mj.MjData(model)
-    camera = Camera(qpos, name, style)
+    camera = Camera(qpos, kind, style)
     with mj.Renderer(model, width=width, height=height, max_geom=1500) as renderer:
         if style == "lab":
-            camera.fit(model, d, renderer.scene, qpos, xyz, quat, width / height)
+            held = np.flatnonzero(clip["hand_contact"].any(axis=1))
+            last_hold = int(held[-1]) if len(held) else len(qpos)
+            camera.fit(model, d, renderer.scene, qpos, xyz, quat, width / height, last_hold)
         for k in range(len(qpos)) if indices is None else indices:
             pose(model, d, qpos[k], xyz[k], quat[k])
             renderer.update_scene(d, camera=camera.at(k))
@@ -138,14 +142,14 @@ def movie(clip, path, style, labels=True, nvenc=False):
         if process.returncode:
             raise subprocess.CalledProcessError(process.returncode, command)
         tmp.replace(path)
-        print("Wrote", path, flush=True)
+        print("Encoded", path.name, flush=True)
     finally:
         tmp.unlink(missing_ok=True)
 
 
-def gif(path, style):
-    out = path.with_suffix(".gif")
-    width = 768 if style == "supermimic" else 512
+def gif(path, style, *, out=None, width=None):
+    out = out or path.with_suffix(".gif")
+    width = width or (768 if style == "supermimic" else 512)
     filt = f"scale={width}:-2:flags=lanczos"
     cmd = FFMPEG + ["-i", str(path)]
     # Separate passes bound memory for long 50 fps clips.
@@ -182,57 +186,44 @@ def gif(path, style):
     print("Wrote", out, flush=True)
 
 
-def lineup(folder, source):
-    """Front, profile and rear of the robot in the initial standing pose."""
-    w, h = 1248, 2048
-    model = scene("sidestep", np.empty((0, 3)), w, h, "lab")
-    d = mj.MjData(model)
-    with np.load(source / "box_lift.npz") as clip:
-        q = clip["qpos"][0]
-    pose(model, d, q, np.empty((0, 3)), np.empty((0, 4)))
-    cam = mj.MjvCamera()
-    cam.distance, cam.elevation = 3.32, -5
-    cam.lookat[:] = [q[0], q[1], 0.85]
-    out = Image.new("RGB", (3 * w, h))
-    with mj.Renderer(model, width=w, height=h) as renderer:
-        for i, angle in enumerate([180.0, 100.0, 16.0]):
-            cam.azimuth = angle
-            renderer.update_scene(d, camera=cam)
-            footprint(model, d, renderer.scene)
-            out.paste(Image.fromarray(renderer.render()), (w * i, 0))
-    out.resize((3 * w // 2, h // 2), Image.Resampling.LANCZOS).save(folder / "t800pro.png")
+def render_gif(clip, out, style, labels=True, nvenc=False):
+    """Keep the intermediate encoding local to the render."""
+    with TemporaryDirectory(dir=out.parent) as scratch:
+        tmp = Path(scratch) / out.with_suffix(".mp4").name
+        movie(clip, tmp, style, labels, nvenc)
+        gif(tmp, style, out=out)
 
 
-def reel(folder, source):
-    """Lossless stream concatenation, without retiming, intro or extra holds."""
+def reel(folder):
+    """Build the README GIF from the individual GIFs without retaining a video."""
     with TemporaryDirectory(dir=folder) as scratch:
-        manifest = Path(scratch) / "chapters.txt"
-        dest = Path(scratch) / "reel.mp4"
-        manifest.write_text("".join(f"file '../{key}.mp4'\n" for key in CLIPS))
+        tmp = Path(scratch) / "reel.mp4"
+        inputs = [arg for key in CLIPS for arg in ("-i", str(folder / (key + ".gif")))]
+        streams = "".join(f"[{i}:v]" for i in range(len(CLIPS)))
         subprocess.run(
             FFMPEG
+            + inputs
             + [
-                "-f",
-                "concat",
-                "-safe",
-                "0",
-                "-i",
-                str(manifest),
-                "-c",
-                "copy",
-                "-movflags",
-                "+faststart",
-                str(dest),
+                "-filter_complex",
+                f"{streams}concat=n={len(CLIPS)}:v=1:a=0",
+                "-r",
+                str(FPS),
+                "-c:v",
+                "libx264",
+                "-crf",
+                "15",
+                "-pix_fmt",
+                "yuv420p",
+                str(tmp),
             ],
             check=True,
         )
-        dest.replace(folder / "vibe_motion.mp4")
-    lineup(folder, source)
+        gif(tmp, "supermimic", out=folder / "vibe_motion.gif", width=480)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("clips", nargs="*", metavar="CLIP", help=", ".join(CLIPS))
+    parser.add_argument("clips", nargs="*", metavar="CLIP", help="NPZ stems, default: " + ", ".join(CLIPS))
     parser.add_argument("--style", choices=STYLES, default="supermimic")
     parser.add_argument("--source", type=Path, default=BASE / "motions")
     parser.add_argument("--output", type=Path, help="defaults to previews/ or previews/lab/")
@@ -240,12 +231,10 @@ def main():
         "--nvenc", action="store_true", help="Use the lab H.264 hardware encoder for the lab view"
     )
     parser.add_argument("--no-labels", action="store_true")
-    parser.add_argument("--no-gif", action="store_true")
-    parser.add_argument("--gif-only", action="store_true")
     parser.add_argument(
         "--overview-only",
         action="store_true",
-        help="Assemble existing SuperMimic clips and a robot contact sheet",
+        help="Assemble existing SuperMimic GIFs into the README preview",
     )
     args = parser.parse_args()
     out = args.output or BASE / ("previews" if args.style == "supermimic" else "previews/lab")
@@ -253,17 +242,13 @@ def main():
     if args.overview_only:
         if args.style != "supermimic":
             parser.error("The overview uses the single-clip SuperMimic videos.")
-        reel(out, args.source)
+        reel(out)
         return
     for key in args.clips or CLIPS:
-        if key not in CLIPS:
-            parser.error(f"Unknown clip {key}")
-        mp4 = out / (key + ".mp4")
-        if not args.gif_only:
-            with np.load(args.source / (key + ".npz"), allow_pickle=False) as clip:
-                movie(clip, mp4, args.style, not args.no_labels, args.nvenc)
-        if not args.no_gif:
-            gif(mp4, args.style)
+        if not re.fullmatch(r"[a-z][a-z0-9_-]*", key):
+            parser.error(f"Invalid clip name {key}")
+        with np.load(args.source / (key + ".npz"), allow_pickle=False) as clip:
+            render_gif(clip, out / (key + ".gif"), args.style, not args.no_labels, args.nvenc)
 
 
 if __name__ == "__main__":

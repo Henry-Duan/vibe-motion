@@ -9,7 +9,7 @@ import mujoco as mj
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-from .rig import ASSET, BODY, RADIUS, SIDE, SIGN, WRISTS, M
+from .rig import ASSET, BODY, RADIUS, SIDE, SIGN, WRISTS, M, scene_kind
 from .surface import hand_mesh, is_hand, mesh_object, meshes, nearest
 
 
@@ -80,8 +80,10 @@ class Surfaces:
             c = self.in_link(name, ball)
             h = nearest(hand_mesh(i), c)
             d = np.linalg.norm(h - c, axis=-1) - RADIUS
-            gap = min(gap, d[~held[:, i]].min())
-            errors.append(abs(d[held[:, i]]).max())
+            if not held[:, i].all():
+                gap = min(gap, d[~held[:, i]].min())
+            if held[:, i].any():
+                errors.append(abs(d[held[:, i]]).max())
             j = BODY.index(name)
             pts = self.p[:, j] + np.einsum("nij,nj->ni", self.r[:, j], h)
             np.testing.assert_allclose(
@@ -149,8 +151,9 @@ class Surfaces:
 
     def run(self):
         result = {"mesh_pairs_tested_after_culling": self.self_test(), "mesh_intersections": 0}
-        if self.clip["motion_key"] == "basketball":
+        kind = scene_kind(self.clip["object_names"])
+        if kind == "basketball":
             result.update(self.basketball())
-        elif self.clip["motion_key"] == "box_lift":
+        elif kind == "box_lift":
             result.update(self.carton())
         return result

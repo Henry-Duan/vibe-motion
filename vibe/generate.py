@@ -47,7 +47,7 @@ def contacts(s, p, r):
             continue
         from .surface import hand_mesh, meshes, nearest
 
-        if s.name == "basketball":
+        if s.kind == "basketball":
             j = BODY.index(WRISTS[i])
             rot = Rotation.from_quat(r[use, j])
             local = rot.inv().apply(s.objects[use, 0] - p[use, j])

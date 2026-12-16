@@ -33,8 +33,8 @@ def model(kind, radius=RADIUS):
 
 
 def witnesses(s, k, clearance=0.009):
-    ball = s.name == "basketball"
-    m = model(s.name)
+    ball = s.kind == "basketball"
+    m = model(s.kind)
     state = mj.MjData(m)
     names = [m.body(j).name for j in m.geom_bodyid]
     contacts = {}

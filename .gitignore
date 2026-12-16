@@ -4,5 +4,5 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 dist/
-*.tmp.mp4
+*.mp4
 *.tmp.npz

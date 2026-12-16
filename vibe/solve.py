@@ -149,7 +149,7 @@ def flowing_arm(k, sys, name):
 def hands(s, k, sys, level):
     if not s.object_names:
         return
-    ball = s.object_names[0] == "basketball"
+    ball = s.kind == "basketball"
     obj = s.objects[:, 0, :]
     for i, name in enumerate(WRISTS):
         sign = SIGN[i]
@@ -330,8 +330,10 @@ def seat_ball(s, x):
         k = Kinematics(x)
         largest = 0.0
         for i, name in enumerate(WRISTS):
-            p, r = k.frame(name)
             use = s.hand[:, i]
+            if not use.any():
+                continue
+            p, r = k.frame(name)
             obj = s.objects[:, 0]
             c = mv(r[use].transpose(0, 2, 1), obj[use] - p[use])
             local = nearest(hand_mesh(i), c)
@@ -395,6 +397,6 @@ def solve(s, *, initial=None, schedule=None, verbose=True, extra=None):
                     f"dx={np.max(abs(dx[:, :Q])):.3g} " + ci,
                     flush=True,
                 )
-        if s.name == "basketball":
+        if s.kind == "basketball":
             seat_ball(s, x)
     return x
